@@ -7,7 +7,9 @@ class ChatRequest(BaseModel):
         max_length=10000,
         description="Message sent to ORBIT",
     )
+    conversation_id: str | None = None
 
 
 class ChatResponse(BaseModel):
+    conversation_id: str
     response: str

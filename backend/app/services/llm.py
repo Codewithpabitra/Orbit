@@ -3,7 +3,9 @@ from groq import AsyncGroq
 from app.core.config import settings
 
 
-async def generate_response(message: str) -> str:
+async def generate_response(
+    messages: list[dict[str, str]],
+) -> str:
     if not settings.GROQ_API_KEY:
         raise RuntimeError("GROQ_API_KEY is not configured")
 
@@ -16,12 +18,13 @@ async def generate_response(message: str) -> str:
             messages=[
                 {
                     "role": "system",
-                    "content": "You are ORBIT, a helpful AI assistant.",
+                    "content": (
+                        "You are ORBIT, a helpful AI assistant. "
+                        "Use the conversation history to provide "
+                        "context-aware responses."
+                    ),
                 },
-                {
-                    "role": "user",
-                    "content": message,
-                },
+                *messages,
             ],
         )
 
