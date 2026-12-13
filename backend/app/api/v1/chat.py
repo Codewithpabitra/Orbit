@@ -8,7 +8,7 @@ from app.db.session import get_db
 from app.models.conversation import Conversation
 from app.models.message import Message
 from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.llm import generate_response
+from app.agent.engine import run_agent
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
@@ -62,7 +62,10 @@ async def chat(
     })
 
     # 5. Generate context-aware response
-    response = await generate_response(messages)
+    agent_result = await run_agent(messages)
+
+    response = agent_result["response"]
+    execution_trace = agent_result["execution_trace"]
 
     # 6. Save both messages
     db.add_all([
@@ -86,4 +89,5 @@ async def chat(
     return ChatResponse(
         conversation_id=conversation.id,
         response=response,
+        execution_trace=execution_trace,
     )

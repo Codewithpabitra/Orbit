@@ -13,3 +13,4 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     conversation_id: str
     response: str
+    execution_trace: list[dict] = []
